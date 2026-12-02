@@ -7,6 +7,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "HW2GuardController.h"
+#include "HW3/Ghost/HW3GhostComponent.h"
 #include "UObject/ConstructorHelpers.h"
 
 AHW2GuardCharacter::AHW2GuardCharacter()
@@ -14,6 +15,7 @@ AHW2GuardCharacter::AHW2GuardCharacter()
 {
     AIControllerClass = AHW2GuardController::StaticClass();
     AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+    GhostComponent = CreateDefaultSubobject<UHW3GhostComponent>(TEXT("Ghost"));
 
     GetCapsuleComponent()->InitCapsuleSize(42.0f, 96.0f);
     BaseEyeHeight = 70.0f;
@@ -54,6 +56,12 @@ void AHW2GuardCharacter::SetGuardState(EHW2GuardState NewState)
         break;
     case EHW2GuardState::Chase:
         GetCharacterMovement()->MaxWalkSpeed = ChaseSpeed;
+        break;
+    case EHW2GuardState::FleeingLight:
+        GetCharacterMovement()->MaxWalkSpeed = FleeSpeed;
+        break;
+    case EHW2GuardState::Dissolving:
+        GetCharacterMovement()->MaxWalkSpeed = 0.0f;
         break;
     default:
         GetCharacterMovement()->MaxWalkSpeed = SearchSpeed;

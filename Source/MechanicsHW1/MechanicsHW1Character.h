@@ -8,6 +8,7 @@
 class USpringArmComponent;
 class UCameraComponent;
 class UInputAction;
+class UTorchComponent;
 struct FInputActionValue;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCharacterInteraction);
@@ -27,6 +28,11 @@ private:
         Category = "Components",
         meta = (AllowPrivateAccess = "true"))
     UCameraComponent* FollowCamera;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly,
+        Category = "Components",
+        meta = (AllowPrivateAccess = "true"))
+    TObjectPtr<UTorchComponent> TorchComponent;
 
 protected:
     UPROPERTY(EditAnywhere, Category = "Input")
@@ -114,6 +120,18 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Input")
     virtual void DoJumpEnd();
+
+    UFUNCTION(BlueprintPure, Category = "Torch")
+    bool IsTorchLit() const;
+
+    UFUNCTION(BlueprintPure, Category = "Torch")
+    FVector GetTorchLightLocation() const;
+
+    UFUNCTION(BlueprintPure, Category = "Torch")
+    float GetTorchLightRadius() const;
+
+    UTorchComponent* GetTorchComponent() const { return TorchComponent; }
+    float GetStaminaFraction() const { return CurrentStamina / FMath::Max(1.0f, MaxStamina); }
 
     FORCEINLINE USpringArmComponent* GetCameraBoom() const
     {

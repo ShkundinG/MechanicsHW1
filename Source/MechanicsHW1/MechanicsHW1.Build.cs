@@ -22,6 +22,7 @@ public class MechanicsHW1 : ModuleRules
 		});
 
 		PrivateDependencyModuleNames.Add("NavigationSystem");
+		PrivateDependencyModuleNames.Add("SlateCore");
 
 		PublicIncludePaths.AddRange(new string[] {
 			"MechanicsHW1",

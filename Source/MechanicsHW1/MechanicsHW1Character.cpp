@@ -9,6 +9,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/Controller.h"
 #include "EnhancedInputComponent.h"
+#include "HW3/Torch/TorchComponent.h"
 #include "InputActionValue.h"
 
 AMechanicsHW1Character::AMechanicsHW1Character()
@@ -52,6 +53,8 @@ AMechanicsHW1Character::AMechanicsHW1Character()
         USpringArmComponent::SocketName);
 
     FollowCamera->bUsePawnControlRotation = false;
+
+    TorchComponent = CreateDefaultSubobject<UTorchComponent>(TEXT("TorchComponent"));
 }
 
 void AMechanicsHW1Character::BeginPlay()
@@ -98,7 +101,7 @@ void AMechanicsHW1Character::Tick(float DeltaTime)
             FMath::Max(0.0f, MaxStamina));
     }
 
-    if (IsLocallyControlled() && GEngine)
+    if (IsLocallyControlled() && GEngine && !TorchComponent->HasStatusDisplay())
     {
         FString StaminaText = FString::Printf(
             TEXT("Stamina: %.1f / %.1f"),
@@ -208,6 +211,23 @@ void AMechanicsHW1Character::SetupPlayerInputComponent(
             this,
             &AMechanicsHW1Character::Interact);
     }
+
+    TorchComponent->SetupInput(*EnhancedInputComponent);
+}
+
+bool AMechanicsHW1Character::IsTorchLit() const
+{
+    return TorchComponent->IsTorchLit();
+}
+
+FVector AMechanicsHW1Character::GetTorchLightLocation() const
+{
+    return TorchComponent->GetLightLocation();
+}
+
+float AMechanicsHW1Character::GetTorchLightRadius() const
+{
+    return TorchComponent->GetLightRadius();
 }
 
 void AMechanicsHW1Character::StartSprint()

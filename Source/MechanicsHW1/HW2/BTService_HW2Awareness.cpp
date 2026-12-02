@@ -6,6 +6,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "HW2GuardCharacter.h"
 #include "HW2GuardController.h"
+#include "HW3/Ghost/HW3GhostComponent.h"
+#include "HW3/Torch/NightFire.h"
 #include "Kismet/GameplayStatics.h"
 #include "MechanicsHW1Character.h"
 
@@ -47,6 +49,17 @@ void UBTService_HW2Awareness::TickNode(UBehaviorTreeComponent& OwnerComp, uint8*
 
     const double Now = Guard->GetWorld()->GetTimeSeconds();
     APawn* Player = UGameplayStatics::GetPlayerPawn(Guard, 0);
+    const bool bPlayerInSafety = Guard->UsesNightMechanics() && Player &&
+        ANightFire::IsLocationSafe(Guard->GetWorld(), Player->GetNavAgentLocation());
+    if (Guard->UsesNightMechanics() && Guard->GetGhostComponent()->IsRetreating())
+    {
+        if (bPlayerInSafety)
+        {
+            Blackboard->ClearValue(HW2GuardKeys::TargetActor);
+        }
+        return;
+    }
+
     const bool bWasChasing = Blackboard->GetValueAsObject(HW2GuardKeys::TargetActor) != nullptr;
     const FVector ToPlayer = Player ? Player->GetActorLocation() - Guard->GetActorLocation() : FVector::ZeroVector;
     const double DistanceSquared = ToPlayer.SizeSquared();
@@ -54,7 +67,7 @@ void UBTService_HW2Awareness::TickNode(UBehaviorTreeComponent& OwnerComp, uint8*
     const double ForwardDot = FVector::DotProduct(Guard->GetActorForwardVector(), ToPlayer.GetSafeNormal2D());
     const bool bWithinView = bWasChasing || ToPlayer.SizeSquared2D() < FMath::Square(120.0) ||
         ForwardDot >= FMath::Cos(FMath::DegreesToRadians(PeripheralAngle));
-    const bool bCanSee = Player && DistanceSquared <= FMath::Square(SightLimit) &&
+    const bool bCanSee = Player && !bPlayerInSafety && DistanceSquared <= FMath::Square(SightLimit) &&
         bWithinView && Controller->LineOfSightTo(Player);
 
     if (bCanSee)
@@ -86,7 +99,7 @@ void UBTService_HW2Awareness::TickNode(UBehaviorTreeComponent& OwnerComp, uint8*
     {
         Suspicion = FMath::Max(0.0f, Suspicion - DeltaSeconds * 0.3f);
         const AMechanicsHW1Character* Runner = Cast<AMechanicsHW1Character>(Player);
-        if (Runner && Now >= NextFootstepSample && DistanceSquared <= FMath::Square(SprintHearingRadius) &&
+        if (Runner && !bPlayerInSafety && Now >= NextFootstepSample && DistanceSquared <= FMath::Square(SprintHearingRadius) &&
             Runner->bIsSprinting && Runner->GetCharacterMovement()->IsMovingOnGround() &&
             Runner->GetVelocity().SizeSquared2D() >= FMath::Square(300.0))
         {
